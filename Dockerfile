@@ -4,6 +4,12 @@ RUN mkdir -p /mnt
 
 ENV CRON_INTERVAL="*/5"
 
+RUN <<'EOF' cat > /usr/local/bin/healthcheck.sh
+#!/bin/sh
+lftp -u "$USERNAME,$PASSWORD" sftp.premiumize.me -e "ls $REMOTE_BASE; bye"
+EOF
+RUN chmod +x /usr/local/bin/healthcheck.sh
+
 RUN <<'EOF' cat > /usr/local/bin/sync.sh
 #!/bin/sh
 flock -n /tmp/lftp.lock lftp \
