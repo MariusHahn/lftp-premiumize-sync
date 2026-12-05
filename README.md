@@ -1,9 +1,10 @@
 # LFTP Premiumize Sync
 
-A lightweight Alpine-based Docker container that automatically syncs files from Premiumize via SFTP every 5 minutes using `cron` and `lftp`.
+A lightweight Alpine-based Docker container that automatically syncs files from Premiumize via SFTP at a configurable interval using `cron` and `lftp`.
 
 ## Features
-- Runs automatically every 5 minutes.
+- Runs automatically at a configurable interval (defaults to every 5 minutes).
+- **Concurrency Protection**: Uses `flock` to ensure that if a previous sync is still running, the new scheduled run will exit immediately to prevent overlapping transfers.
 - Uses `lftp` with segmented downloading (`pget`) for high-speed transfers.
 - Deletes source files after successful transfer (optional, based on the mirror command).
 - Fully configurable via environment variables.
@@ -35,11 +36,12 @@ docker run -d \
 
 ### Environment Variables
 
-| Variable | Description |
-| --- | --- |
-| `USERNAME` | Your Premiumize Customer ID / Username. |
-| `PASSWORD` | Your Premiumize PIN / Password. |
-| `REMOTE_BASE` | The remote directory path on Premiumize SFTP server to sync from. |
+| Variable | Description | Default |
+| --- | --- | --- |
+| `USERNAME` | Your Premiumize Customer ID / Username. | *Required* |
+| `PASSWORD` | Your Premiumize PIN / Password. | *Required* |
+| `REMOTE_BASE` | The remote directory path on Premiumize SFTP server to sync from. | *Required* |
+| `CRON_INTERVAL` | The cron schedule expression for the sync job. | `*/5` (every 5 minutes) |
 
 ### Volumes
 
