@@ -6,6 +6,11 @@ ENV CRON_INTERVAL="*/5"
 
 RUN <<'EOF' cat > /usr/local/bin/healthcheck.sh
 #!/bin/sh
+if [[ ! -e "$MOUNT_CHECK_PATH" ]]; then
+  echo "Filesystem not properly mounted" >&2
+  exit 1
+fi
+ls "$MOUNT_CHECK_PATH"
 lftp -u "$USERNAME,$PASSWORD" sftp.premiumize.me -e "ls $REMOTE_BASE; bye"
 EOF
 RUN chmod +x /usr/local/bin/healthcheck.sh
