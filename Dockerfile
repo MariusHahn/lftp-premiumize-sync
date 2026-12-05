@@ -23,11 +23,12 @@ if [[ ! -e "$MOUNT_CHECK_PATH" ]]; then
   echo "Filesystem not properly mounted" >&2
   exit 1
 fi
-
+echo "start premiumize sync"
 flock -n /tmp/lftp.lock lftp \
   -e "mirror --use-pget-n=5 --delete --verbose $REMOTE_BASE /mnt" \
   -u "$USERNAME,$PASSWORD" \
   sftp.premiumize.me
+echo "end premiumize sync"
 EOF
 RUN chmod +x /usr/local/bin/sync.sh
 
