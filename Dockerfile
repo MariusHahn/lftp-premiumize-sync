@@ -14,7 +14,7 @@ ENV MOUNT_CHECK_PATH="/usr/local/bin/healthcheck.sh"
 
 RUN <<'EOF' cat > /usr/local/bin/sync.sh
 #!/bin/sh
-if [[ ! -e "$MOUNT_CHECK_PATH ]]; then
+if [[ ! -e "$MOUNT_CHECK_PATH" ]]; then
   echo "Filesystem not properly mounted" >&2
   exit 1
 fi
