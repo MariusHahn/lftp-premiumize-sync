@@ -1,0 +1,25 @@
+FROM alpine:latest
+RUN apk add --no-cache lftp
+RUN mkdir -p /mnt
+
+ENV CRON_INTERVAL="*/5"
+
+RUN <<'EOF' cat > /usr/local/bin/sync.sh
+#!/bin/sh
+flock -n /tmp/lftp.lock lftp \
+  -e "mirror --use-pget-n=5 --delete --verbose $REMOTE_BASE /mnt" \
+  -u "$USERNAME,$PASSWORD" \
+  sftp.premiumize.me
+EOF
+RUN chmod +x /usr/local/bin/sync.sh
+
+RUN <<'EOF' cat > /usr/local/bin/entrypoint.sh
+#!/bin/sh
+echo "${CRON_INTERVAL} * * * * /usr/local/bin/sync.sh" > /etc/crontabs/root
+exec "$@"
+EOF
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["crond", "-f", "-l", "2"]
+
